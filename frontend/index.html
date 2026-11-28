@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — Smart Link &amp; QR Safety Scanner</title>
+  <meta name="description" content="AI-powered link and QR code safety scanner. Check any URL for phishing risk in seconds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ink: '#05070d',
+            panel: '#0b101b',
+            line: '#1c2436',
+            cyan: '#22d3ee',
+            mint: '#34d399',
+            amber: '#fbbf24',
+            danger: '#f87171',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen bg-ink text-slate-200 antialiased">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="glow glow-cyan" aria-hidden="true"></div>
+  <div class="glow glow-violet" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 border-b border-line/70 bg-ink/60 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+      <div class="flex items-center gap-3">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6 text-cyan">
+            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M9.2 12.1l1.9 1.9 3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Phish<span class="text-cyan">Guard</span></h1>
+          <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">Link &amp; QR Intelligence</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 rounded-full border border-line bg-panel/70 px-3 py-1.5 text-xs text-slate-400">
+        <span id="api-status-dot" class="h-2 w-2 rounded-full bg-slate-500"></span>
+        <span id="api-status-text">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-5 pb-20">
+    <!-- Hero -->
+    <section class="pt-14 pb-9 text-center sm:pt-20">
+      <div class="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-cyan/20 bg-cyan/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">
+        <span class="relative flex h-1.5 w-1.5">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan opacity-75"></span>
+          <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan"></span>
+        </span>
+        AI-Powered Threat Detection
+      </div>
+      <h2 class="mx-auto max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+        Scan links before you <span class="text-gradient">click or scan</span>.
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
+        Paste a URL or drop a QR code image. PhishGuard traces redirects, checks SSL,
+        domain age and phishing patterns, then explains the risk in plain English &amp; Hinglish.
+      </p>
+    </section>
+
+    <!-- Scanner -->
+    <section class="card p-5 sm:p-7">
+      <form id="scan-form" class="space-y-4">
+        <label for="url-input" class="block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Enter a URL to inspect</label>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none">
+              <path d="M10 13a5 5 0 007.1 0l2-2a5 5 0 00-7.1-7.1l-1 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M14 11a5 5 0 00-7.1 0l-2 2A5 5 0 0012 20.1l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <input
+              id="url-input"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://example.com/login"
+              class="input-field pl-12 pr-4"
+            />
+          </div>
+          <button id="scan-btn" type="submit" class="btn-primary shrink-0">
+            <span id="scan-btn-label">Scan Link</span>
+            <svg id="scan-spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-line"></div>
+          <span class="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-600">or scan a QR code</span>
+          <div class="h-px flex-1 bg-line"></div>
+        </div>
+
+        <!-- QR dropzone -->
+        <div
+          id="dropzone"
+          class="dropzone group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line px-6 py-8 text-center transition"
+          tabindex="0"
+          role="button"
+          aria-label="Upload a QR code image"
+        >
+          <input id="qr-file" type="file" accept="image/*" class="hidden" />
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-panel text-cyan transition group-hover:border-cyan/40">
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="text-sm text-slate-300">Drag &amp; drop a QR image, or <span class="font-semibold text-cyan">browse</span></p>
+          <p class="text-xs text-slate-500">PNG, JPG, WEBP — decoded locally in your browser</p>
+          <p id="qr-status" class="hidden text-xs font-medium text-mint"></p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Result -->
+    <section id="result-section" class="mt-8 hidden">
+      <div class="card overflow-hidden">
+        <div class="flex flex-col gap-6 p-5 sm:p-7 lg:flex-row lg:items-center">
+          <!-- Score gauge -->
+          <div class="flex flex-col items-center gap-3 lg:w-56">
+            <div class="gauge" id="gauge" style="--score:0; --gauge-color:#64748b">
+              <div class="gauge-inner">
+                <span id="score-value" class="text-4xl font-extrabold text-white">0</span>
+                <span class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Risk Score</span>
+              </div>
+            </div>
+            <span id="verdict-badge" class="badge badge-safe">SAFE</span>
+          </div>
+
+          <!-- Details -->
+          <div class="min-w-0 flex-1 space-y-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Final Destination</p>
+              <p id="final-url" class="mt-1 break-all font-mono text-sm text-slate-200">—</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="stat">
+                <span class="stat-label">Redirects</span>
+                <span id="stat-redirects" class="stat-value">0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">HTTPS</span>
+                <span id="stat-https" class="stat-value">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">SSL</span>
+                <span id="stat-ssl" class="stat-value">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Domain Age</span>
+                <span id="stat-age" class="stat-value">—</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-line bg-ink/50 p-4">
+              <div class="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">
+                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                AI Safety Summary
+              </div>
+              <p id="ai-summary" class="text-sm leading-relaxed text-slate-300">—</p>
+            </div>
+
+            <div>
+              <p class="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Detected Signals</p>
+              <ul id="reasons-list" class="space-y-1.5 text-sm text-slate-300"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent community scans -->
+    <section class="mt-10">
+      <div class="mb-4 flex items-end justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Recent Community Scans</h3>
+          <p class="text-xs text-slate-500">Live feed of links inspected by PhishGuard users.</p>
+        </div>
+        <button id="refresh-feed" class="text-xs font-semibold text-cyan transition hover:text-cyan/70">Refresh</button>
+      </div>
+      <div id="feed" class="card divide-y divide-line/70 overflow-hidden">
+        <div class="p-6 text-center text-sm text-slate-500">Loading recent scans…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-line/60 py-6 text-center text-xs text-slate-600">
+    PhishGuard · Heuristic link intelligence · Always verify before entering credentials.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

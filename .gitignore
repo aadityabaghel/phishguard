@@ -1,4 +1,14 @@
-.env
+# Python
 __pycache__/
-venv/
+*.py[cod]
 .venv/
+venv/
+env/
+
+# Environment secrets
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
